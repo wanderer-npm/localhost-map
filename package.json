@@ -1,0 +1,145 @@
+{
+  "name": "localhost-map",
+  "displayName": "Localhost Map",
+  "description": "See every dev server running on your machine. Open, tail, kill, all from the sidebar.",
+  "version": "0.1.0",
+  "publisher": "wanderer-npm",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wanderer-npm/localhost-map.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "ports",
+    "localhost",
+    "dev server",
+    "process",
+    "port forwarding"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "localhostMap",
+          "title": "Localhost Map",
+          "icon": "$(globe)"
+        }
+      ]
+    },
+    "views": {
+      "localhostMap": [
+        {
+          "id": "localhostMap.ports",
+          "name": "Listening ports",
+          "icon": "$(broadcast)"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "localhostMap.ports",
+        "contents": "Scanning for listening ports…\n[Refresh](command:localhostMap.refresh)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "localhostMap.refresh",
+        "title": "Refresh",
+        "icon": "$(refresh)",
+        "category": "Localhost Map"
+      },
+      {
+        "command": "localhostMap.open",
+        "title": "Open in browser",
+        "icon": "$(link-external)",
+        "category": "Localhost Map"
+      },
+      {
+        "command": "localhostMap.copy",
+        "title": "Copy URL",
+        "icon": "$(copy)",
+        "category": "Localhost Map"
+      },
+      {
+        "command": "localhostMap.kill",
+        "title": "Kill process",
+        "icon": "$(trash)",
+        "category": "Localhost Map"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "localhostMap.refresh",
+          "when": "view == localhostMap.ports",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "localhostMap.open",
+          "when": "view == localhostMap.ports && viewItem == port",
+          "group": "inline@1"
+        },
+        {
+          "command": "localhostMap.copy",
+          "when": "view == localhostMap.ports && viewItem == port",
+          "group": "inline@2"
+        },
+        {
+          "command": "localhostMap.kill",
+          "when": "view == localhostMap.ports && viewItem == port",
+          "group": "inline@3"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Localhost Map",
+      "properties": {
+        "localhostMap.refreshIntervalMs": {
+          "type": "number",
+          "default": 4000,
+          "minimum": 1000,
+          "description": "How often to re-scan for ports. Set to 0 to disable auto refresh."
+        },
+        "localhostMap.minPort": {
+          "type": "number",
+          "default": 1024,
+          "description": "Ignore ports below this. Hides system services."
+        },
+        "localhostMap.maxPort": {
+          "type": "number",
+          "default": 65535
+        },
+        "localhostMap.ignoreProcesses": {
+          "type": "array",
+          "default": ["chrome", "firefox", "code", "cursor", "slack", "spotify"],
+          "items": { "type": "string" },
+          "description": "Skip processes whose command matches any of these substrings."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p .",
+    "watch": "tsc -w -p .",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.2.0",
+    "typescript": "^5.5.4"
+  }
+}
